@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sổ tay Cấp cứu Nhi khoa: Tiếp cận Trẻ bệnh nặng</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        html.dark ::-webkit-scrollbar-track {
+            background: #2d3748;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+
+        tbody tr {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        tbody tr:hover {
+            transform: scale(1.01);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            position: relative;
+            z-index: 10;
+        }
+        html.dark tbody tr:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.15);
+        }
+
+        .highlight {
+            background-color: yellow;
+            color: black;
+        }
+        
+        html.dark .highlight {
+            background-color: #f6e05e;
+            color: #1a202c;
+        }
+
+        /* Style for fixed sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 280px;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+            z-index: 40;
+        }
+
+        .sidebar.open {
+            transform: translateX(0);
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar {
+                transform: translateX(0);
+            }
+            .main-content {
+            margin-left: 280px;
+        }
+    }
+
+    .watermark {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-30deg);
+        font-size: 12vw;
+        font-weight: 800; /* extra-bold */
+        color: rgba(0, 0, 0, 0.04);
+        pointer-events: none;
+        z-index: 1000;
+        white-space: nowrap;
+        text-transform: uppercase;
+    }
+
+    html.dark .watermark {
+        color: rgba(255, 255, 255, 0.04);
+    }
+</style>
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 p-4 pt-6 overflow-y-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-bold text-cyan-600 dark:text-cyan-400">Danh mục</h2>
+            <button id="close-sidebar" class="lg:hidden text-gray-500 dark:text-gray-400">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        <nav>
+            <ul class="space-y-2">
+                <li><a href="#abcde" class="nav-link block font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">Tiếp cận ban đầu (ABCDE)</a></li>
+                <li><a href="#hohap" class="nav-link block font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">Cấp cứu Hô hấp</a></li>
+                <li><a href="#tuanhoan" class="nav-link block font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">Cấp cứu Tuần hoàn (Sốc)</a></li>
+                <li><a href="#thankinh" class="nav-link block font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">Cấp cứu Thần kinh</a></li>
+                <li><a href="#noitiet" class="nav-link block font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">Cấp cứu Nội tiết & Chuyển hóa</a></li>
+                <li><a href="#ngodoc" class="nav-link block font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">Ngộ độc</a></li>
+                <li><a href="#khac" class="nav-link block font-medium text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">Cấp cứu Khác</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content p-4 sm:p-6 lg:p-8">
+        <header class="mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <button id="open-sidebar" class="lg:hidden text-gray-600 dark:text-gray-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+                <div class="flex items-center space-x-4">
+                     <!-- Dark Mode Toggle -->
+                    <button id="theme-toggle" class="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none">
+                        <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                        <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.707.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white">Sổ tay Cấp cứu Nhi khoa</h1>
+                <p class="mt-2 text-lg text-gray-600 dark:text-gray-400 font-bold">Dữ liệu được biên soạn và tổng hợp bởi TEAMDRCAT dựa trên kiến thức chuẩn Y Hà Nội và các hướng dẫn Y Khoa cập nhật</p>
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="mt-8 max-w-2xl mx-auto">
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                         <svg class="w-5 h-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <input type="text" id="searchInput" placeholder="Tìm kiếm bệnh lý, triệu chứng, thuốc..." class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white dark:bg-gray-700 dark:border-gray-600 dark:text-white dark:placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- Section for ABCDE Approach -->
+            <section id="abcde" class="mb-12">
+                <h2 class="text-2xl font-bold border-l-4 border-blue-500 pl-4 mb-4 dark:text-white flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 mr-3 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                    <span>I. Tổng quan Tiếp cận Ban đầu (ABCDE)</span>
+                </h2>
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 table-container">
+                    <p class="mb-4 text-gray-600 dark:text-gray-300">Đây là khuôn khổ nền tảng để tiếp cận bất kỳ trẻ bị bệnh nặng nào, cần được thực hiện một cách có hệ thống và lặp lại sau mỗi can thiệp.</p>
+                    <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400 data-table">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-300">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 w-1/12">Bước</th>
+                                <th scope="col" class="px-6 py-3 w-2/12">Tên đầy đủ</th>
+                                <th scope="col" class="px-6 py-3 w-4/12">Đánh giá Chính</th>
+                                <th scope="col" class="px-6 py-3 w-5/12">Can thiệp Cấp cứu</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                                <td class="px-6 py-4 font-bold text-lg text-blue-600 dark:text-blue-400">A</td>
+                                <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">Airway (Đường thở)</td>
+                                <td class="px-6 py-4">
+                                    - <strong>Nhìn:</strong> Di động lồng ngực/bụng.<br>
+                                    - <strong>Nghe:</strong> Tiếng thở, tiếng khóc, tiếng nói, các tiếng bất thường (rít, khò khè, ngáy).<br>
+                                    - <strong>Cảm nhận:</strong> Luồng hơi thở.
+                                </td>
+                                <td class="px-6 py-4">
+                                    - Mở thông đường thở: Nâng cằm-đẩy hàm (jaw-thrust nếu nghi ngờ chấn thương cột sống cổ).<br>
+                                    - Hút đờm dãi.<br>
+                                    - Đặt dụng cụ hỗ trợ (canuyl hầu-họng).<br>
+                                    - Đặt nội khí quản nếu GCS ≤ 8, mất phản xạ bảo vệ đường thở, hoặc suy hô hấp nặng.
+                                </td>
+                            </tr>
+                            <tr class="bg-gray-50 border-b dark:bg-gray-700 dark:border-gray-600">
+                                <td class="px-6 py-4 font-bold text-lg text-blue-600 dark:text-blue-400">B</td>
+                                <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">Breathing (Hô hấp)</td>
+                                <td class="px-6 py-4">
+                                    - <strong>Tần số thở:</strong> Nhanh/chậm so với tuổi.<br>
+                                    - <strong>Công thở (Gắng sức):</strong> Co kéo cơ hô hấp (liên sườn, hõm ức), phập phồng cánh mũi, thở rên, đầu gật gù.<br>
+                                    - <strong>Hiệu quả thở:</strong> Rì rào phế nang (đều hai bên?), SpO2, màu sắc da (tím tái).
+                                </td>
+                                <td class="px-6 py-4">
+                                    - Cung cấp Oxy lưu lượng cao (qua gọng, mask, mask có túi dự trữ) để duy trì SpO2 mục tiêu (thường >92-94%).<br>
+                                    - Hỗ trợ thông khí bằng bóp bóng qua mask (BVM).<br>
+                                    - Thở máy (xâm lấn hoặc không xâm lấn).
+                                </td>
+                            </tr>
+                             <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                                <td class="px-6 py-4 font-bold text-lg text-blue-600 dark:text-blue-400">C</td>
+                                <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">Circulation (Tuần hoàn)</td>
+                                <td class="px-6 py-4">
+                                    - <strong>Nhịp tim:</strong> Nhanh/chậm.<br>
+                                    - <strong>Mạch:</strong> So sánh mạch trung tâm (cảnh, bẹn) và ngoại biên (quay).<br>
+                                    - <strong>Tưới máu:</strong> CRT (>2-3 giây), màu sắc da (tái, nổi vân tím), nhiệt độ chi.<br>
+                                    - <strong>Huyết áp:</strong> Tụt huyết áp là dấu hiệu rất muộn và nguy kịch ở trẻ em.
+                                </td>
+                                <td class="px-6 py-4">
+                                    - Thiết lập đường truyền: Tĩnh mạch (IV) hoặc trong xương (IO) nếu không lấy được IV trong 90 giây.<br>
+                                    - <strong>Hồi sức sốc:</strong> Bolus <strong>20 ml/kg dung dịch tinh thể đẳng trương</strong> (NaCl 0.9% hoặc Ringer Lactate) trong 5-10 phút. Đánh giá lại và lặp lại nếu cần. (Lưu ý: Sốc tim chỉ bolus 5-10 ml/kg).<br>
+                                    - Dùng thuốc vận mạch/tăng co bóp nếu sốc kháng dịch.
+                                </td>
+                            </tr>
+                            <tr class="bg-gray-50 border-b dark:bg-gray-700 dark:border-gray-600">
+                                <td class="px-6 py-4 font-bold text-lg text-blue-600 dark:text-blue-400">D</td>
+                                <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">Disability (Thần kinh)</td>
+                                <td class="px-6 py-4">
+                                    - <strong>Tri giác:</strong> Thang điểm <strong>AVPU</strong> (Alert, Voice, Pain, Unresponsive) hoặc Glasgow (GCS).<br>
+                                    - <strong>Đồng tử:</strong> Kích thước, đối xứng, phản xạ ánh sáng.<br>
+                                    - <strong>Tư thế bất thường:</strong> Tư thế mất vỏ, mất não.<br>
+                                    - <strong>Đường huyết mao mạch:</strong> Bắt buộc kiểm tra ở mọi trẻ có rối loạn tri giác.
+                                </td>
+                                <td class="px-6 py-4">
+                                    - Điều trị hạ đường huyết: Bolus Dextrose 10% (2-5 ml/kg).<br>
+                                    - Cắt cơn co giật: Benzodiazepine (Midazolam IM/IN, Lorazepam IV).<br>
+                                    - Xử trí tăng áp lực nội sọ (ICP): Nằm đầu cao 30 độ, giữ cổ thẳng, dùng liệu pháp ưu trương (Mannitol, NaCl 3%).
+                                </td>
+                            </tr>
+                             <tr class="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                                <td class="px-6 py-4 font-bold text-lg text-blue-600 dark:text-blue-400">E</td>
+                                <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">Exposure (Bộc lộ)</td>
+                                <td class="px-6 py-4">
+                                    - Bộc lộ toàn thân để tìm các dấu hiệu chấn thương, ban da, vết bầm tím, dấu hiệu nhiễm trùng...<br>
+                                    - Đo nhiệt độ và giữ ấm cho bệnh nhân.
+                                </td>
+                                <td class="px-6 py-4">
+                                    - Xử trí các tổn thương phát hiện được.<br>
+                                    - Dùng chăn ấm, đèn sưởi để tránh hạ thân nhiệt, đặc biệt ở trẻ nhỏ và sau hồi sức dịch.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- Dynamically generated sections will be injected here by JS -->
+            <div id="dynamic-sections"></div>
+
+        </main>
+    </div>
+
+    <!-- Watermark -->
+    <div class="watermark">TEAMDRCAT</div>
+
+    <script>
+        // Data for all tables
+        const sectionsData = {
+            hohap: {
+                title: "II. Cấp cứu Hô hấp",
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 mr-3 text-teal-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5.071 11.285c.93-2.13 3.42-3.3 5.586-3.3s4.656 1.17 5.586 3.3m-11.172 0a5.002 5.002 0 019.314 0M12 12v9" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a1 1 0 011 1v2a1 1 0 11-2 0V4a1 1 0 011-1z" /><path stroke-linecap="round" stroke-linejoin="round" d="M5.636 6.636a1 1 0 011.414 0l1.414 1.414a1 1 0 01-1.414 1.414L5.636 8.05A1 1 0 015.636 6.636z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.05l1.414-1.414a1 1 0 011.414 1.414l-1.414 1.414a1 1 0 01-1.414-1.414z" /></svg>`,
+                borderColor: "border-teal-500",
+                headers: ["Tình trạng/Bệnh lý", "Dấu hiệu & Triệu chứng Chính", "Chẩn đoán Ưu tiên", "Xử trí Cấp cứu & Điều trị"],
+                rows: [
+                    ["Sốc Phản vệ (Anaphylaxis)", "Khởi phát đột ngột sau tiếp xúc dị nguyên: suy hô hấp (khò khè, phù thanh quản) và/hoặc trụy tuần hoàn (tụt HA). Có thể có hoặc không có mề đay, phù mạch.", "Chẩn đoán lâm sàng.", "<strong>Adrenaline (Epinephrine) 1:1000 0.01 mg/kg (max 0.5mg) TIÊM BẮP</strong>. Lặp lại sau 5-15 phút nếu không đáp ứng. Hỗ trợ ABCs (Oxy, dịch, NKQ nếu cần). Hàng hai: Kháng Histamine, Corticosteroid."],
+                    ["Viêm thanh quản cấp (Croup)", "Ho \"ông ổng\", khàn giọng, thở rít thì hít vào. Thường về đêm.", "Chẩn đoán lâm sàng. Thang điểm Westley.", "<strong>Dexamethasone 0.6 mg/kg</strong> cho mọi mức độ. Mức độ TB-Nặng: <strong>Khí dung Adrenaline</strong>."],
+                    ["Viêm nắp thanh quản (Epiglottitis)", "Diễn tiến nhanh, sốt cao, nhiễm độc, \"4 chữ D\": Dysphagia (khó nuốt), Drooling (chảy dãi), Distress (suy hô hấp), Dysphonia (thay đổi giọng). Tư thế tripod.", "Chẩn đoán lâm sàng. <strong>KHÔNG khám họng</strong>. X-quang cổ nghiêng: dấu \"ngón tay cái\" (thumbprint sign).", "Cấp cứu đường thở: Giữ trẻ bình tĩnh, gọi chuyên gia gây mê/TMH, <strong>đặt NKQ trong phòng mổ</strong>. Kháng sinh IV (Ceftriaxone)."],
+                    ["Hen phế quản nặng/nguy kịch", "Khó thở, nói từng từ, co kéo nhiều, SpO2 < 92%. Dấu hiệu nguy kịch: <strong>phổi im lặng (silent chest)</strong>, lơ mơ, kiệt sức, toan hô hấp.", "Chẩn đoán lâm sàng, khí máu động mạch.", "Oxy, <strong>khí dung SABA (Salbutamol) + Ipratropium</strong> liên tục. <strong>Corticosteroid toàn thân</strong>. Hàng hai: Magnesium Sulfate IV, BiPAP. Nguy kịch: chuẩn bị đặt NKQ (dùng Ketamine), thở máy."],
+                    ["Viêm tiểu phế quản (Bronchiolitis)", "Trẻ < 2 tuổi, khởi đầu viêm long, sau đó khò khè, thở nhanh. Nguy cơ nặng ở trẻ non tháng, tim bẩm sinh. <strong>Ngừng thở có thể là dấu hiệu duy nhất ở trẻ nhỏ</strong>.", "Chẩn đoán lâm sàng. Test RSV.", "<strong>Chăm sóc hỗ trợ là chính</strong>: hút mũi, cung cấp oxy duy trì SpO2 > 90-92%, bù dịch. <strong>Không khuyến cáo dùng thường quy</strong> Salbutamol, Corticosteroid, kháng sinh. Cân nhắc Caffeine cho cơn ngừng thở."],
+                    ["Dị vật đường thở", "Cơn ho sặc sụa, tím tái đột ngột khi ăn/chơi. Sau đó có thể có khò khè khu trú, giảm thông khí một bên, ứ khí trên X-quang thì thở ra.", "X-quang ngực (có thể bình thường). <strong>Nội soi phế quản ống cứng</strong> là tiêu chuẩn vàng (vừa chẩn đoán vừa điều trị).", "Tắc hoàn toàn: Nghiệm pháp Heimlich (>1 tuổi), vỗ lưng-ấn ngực (<1 tuổi). Tắc không hoàn toàn: Giữ trẻ bình tĩnh, chuyển đến cơ sở có khả năng nội soi gắp dị vật."],
+                    ["Tràn khí màng phổi áp lực", "Khó thở, trụy tuần hoàn đột ngột. Khám: mất rì rào phế nang 1 bên, gõ vang, khí quản lệch bên đối diện, tĩnh mạch cổ nổi.", "Chẩn đoán lâm sàng khẩn cấp.", "<strong>Chọc hút giải áp bằng kim ngay lập tức</strong> tại KLS 2 đường giữa đòn hoặc KLS 4-5 đường nách trước. Sau đó đặt ống dẫn lưu màng phổi."]
+                ]
+            },
+            tuanhoan: {
+                title: "III. Cấp cứu Tuần hoàn (Sốc)",
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 mr-3 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>`,
+                borderColor: "border-rose-500",
+                headers: ["Loại Sốc", "Nguyên nhân & Dấu hiệu Chính", "Chẩn đoán Ưu tiên", "Xử trí Cấp cứu & Điều trị"],
+                rows: [
+                    ["Sốc Giảm thể tích", "Do mất nước (tiêu chảy, nôn), xuất huyết. Da lạnh, tái, CRT kéo dài, mạch nhanh yếu, khát nước, li bì.", "Chẩn đoán lâm sàng, xét nghiệm (điện giải, hematocrit).", "Bolus <strong>20 ml/kg dịch tinh thể đẳng trương</strong> trong 5-10 phút. Đánh giá lại và lặp lại. Tìm và xử trí nguyên nhân."],
+                    ["Sốc Tim", "Do viêm cơ tim, bệnh tim bẩm sinh. Chi lạnh, CRT kéo dài, gan to, ran ẩm ở phổi, có thể có tiếng ngựa phi. Mạch rất nhanh nhưng huyết áp có thể kẹt.", "ECG, X-quang, siêu âm tim, Troponin, pro-BNP.", "<strong>Hết sức thận trọng với dịch</strong>: bolus <strong>5-10 ml/kg</strong> trong 10-20 phút. Dùng thuốc tăng co bóp (Milrinone, Dobutamine) và/hoặc vận mạch (Epinephrine, Dopamine)."],
+                    ["Sốc Phân bố (Nhiễm trùng)", "Nền tảng là nhiễm trùng. Có thể là sốc \"ấm\" (chi ấm, CRT nhanh, mạch nảy) hoặc \"lạnh\" (chi lạnh, CRT kéo dài, mạch yếu).", "Cấy máu và các ổ nhiễm trùng, lactat máu, CRP.", "<strong>Hồi sức dịch tích cực (20ml/kg/lần) + Kháng sinh phổ rộng IV trong giờ đầu</strong>. Dùng thuốc vận mạch nếu kháng dịch (Norepinephrine cho sốc ấm, Epinephrine cho sốc lạnh)."],
+                    ["Sốc Tắc nghẽn", "Do chèn ép cơ học: Tràn khí MP áp lực, chèn ép tim cấp, thuyên tắc phổi lớn. Gây giảm tiền gánh đột ngột.", "Chẩn đoán lâm sàng, siêu âm tại giường (FAST, RUSH).", "Điều trị nguyên nhân gây tắc nghẽn ngay lập tức: Chọc giải áp tràn khí, chọc dịch màng tim, dùng tiêu sợi huyết cho thuyên tắc phổi."]
+                ]
+            },
+            thankinh: {
+                title: "IV. Cấp cứu Thần kinh",
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 mr-3 text-violet-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.546-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
+                borderColor: "border-violet-500",
+                headers: ["Tình trạng/Bệnh lý", "Dấu hiệu & Triệu chứng Chính", "Chẩn đoán Ưu tiên", "Xử trí Cấp cứu & Điều trị"],
+                rows: [
+                    ["Trạng thái Động kinh (Status Epilepticus)", "Cơn co giật kéo dài > 5 phút, hoặc các cơn giật liên tiếp mà không hồi phục tri giác giữa các cơn.", "Chẩn đoán lâm sàng.", "ABCs. <strong>Benzodiazepine</strong> là hàng đầu (Lorazepam IV, Midazolam IM/IN). Hàng hai: Phenytoin, Levetiracetam, Valproate... Tìm và điều trị nguyên nhân (hạ đường huyết, sốt, nhiễm trùng, ngộ độc)."],
+                    ["Viêm màng não mủ", "Sốt, đau đầu, nôn, thay đổi tri giác, dấu hiệu màng não (cổ cứng, Kernig, Brudzinski).", "<strong>Chọc dò tủy sống</strong> (CSF): BC tăng (ưu thế Neutrophil), Protein tăng, Glucose giảm. Cấy máu, CSF.", "<strong>Kháng sinh IV và Dexamethasone ngay khi nghi ngờ</strong>, không chờ kết quả LP nếu phải trì hoãn. Phác đồ kinh nghiệm: Vancomycin + Ceftriaxone."],
+                    ["Tăng áp lực nội sọ (ICP)", "Đau đầu, nôn vọt, nhìn mờ, thay đổi tri giác. Dấu hiệu muộn: <strong>Tam chứng Cushing</strong> (tăng HA, nhịp tim chậm, rối loạn nhịp thở), giãn đồng tử.", "CT sọ não không cản quang.", "Nằm đầu cao 30 độ, giữ cổ thẳng. Hạn chế dịch. Liệu pháp ưu trương (Mannitol, NaCl 3%). Cân nhắc tăng thông khí nhẹ (PaCO2 30-35mmHg). An thần, giảm đau. Hội chẩn ngoại thần kinh."]
+                ]
+            },
+            noitiet: {
+                title: "V. Cấp cứu Nội tiết & Chuyển hóa",
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 mr-3 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>`,
+                borderColor: "border-amber-500",
+                headers: ["Tình trạng/Bệnh lý", "Dấu hiệu & Triệu chứng Chính", "Chẩn đoán Ưu tiên", "Xử trí Cấp cứu & Điều trị"],
+                rows: [
+                    ["Nhiễm toan Ceton Đái tháo đường (DKA)", "Mất nước, thở Kussmaul (sâu, nhanh), hơi thở mùi ceton, đau bụng, nôn, thay đổi tri giác.", "Đường huyết mao mạch (>200 mg/dL), ceton máu/niệu (+), khí máu (toan chuyển hóa, pH<7.3, HCO3<15).", "1. <strong>Bù dịch thận trọng</strong>: bolus 10 ml/kg NaCl 0.9% trong giờ đầu. <br> 2. <strong>Truyền Insulin</strong> (0.05-0.1 U/kg/h) SAU 1-2 giờ bù dịch. <br> 3. <strong>Theo dõi và điều chỉnh điện giải</strong> (đặc biệt là Kali). <br> <strong>Cảnh giác nguy cơ phù não!</strong>"],
+                    ["Suy thượng thận cấp", "Sốc kháng dịch, nôn, đau bụng, li bì. Thường do stress ở bệnh nhân CAH, dùng steroid kéo dài.", "<strong>Hạ Natri, Tăng Kali, Hạ đường huyết</strong>. Cortisol máu thấp.", "<strong>Hồi sức sốc</strong> bằng NaCl 0.9%. Bolus Dextrose. <strong>Tiêm tĩnh mạch Hydrocortisone liều stress</strong>."],
+                    ["Hạ đường huyết", "Co giật, thay đổi tri giác (ngủ gà, hôn mê), vã mồ hôi, run, nhịp tim nhanh.", "Đường huyết mao mạch < 45-50 mg/dL.", "Bolus <strong>Dextrose 10% (2-5 ml/kg)</strong>. Sau đó truyền duy trì dịch có chứa Dextrose. Tìm nguyên nhân."]
+                ]
+            },
+            ngodoc: {
+                title: "VI. Ngộ độc",
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 mr-3 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>`,
+                borderColor: "border-indigo-500",
+                headers: ["Chất độc", "Hội chứng ngộ độc (Toxidrome) & Dấu hiệu", "Chẩn đoán & Xét nghiệm", "Thuốc giải độc (Antidote) & Điều trị"],
+                rows: [
+                    ["Paracetamol (Acetaminophen)", "Giai đoạn đầu (0-24h) thường không có triệu chứng. Sau đó đau HSP, vàng da, suy gan.", "<strong>Định lượng nồng độ Paracetamol lúc 4 giờ</strong>. Dùng biểu đồ Rumack-Matthew.", "Than hoạt nếu đến sớm (<2h). <strong>N-acetylcysteine (NAC)</strong>."],
+                    ["Salicylate (Aspirin)", "Thở nhanh sâu, ù tai, lú lẫn, sốt. Rối loạn kiềm toan: Kiềm hô hấp + Toan chuyển hóa tăng AG.", "Nồng độ Salicylate, khí máu, điện giải.", "Bù dịch, than hoạt. <strong>Kiềm hóa nước tiểu</strong> bằng NaHCO3. Lọc máu nếu ngộ độc nặng."],
+                    ["Opioid", "Bộ ba kinh điển: Ức chế hô hấp, hôn mê, đồng tử co nhỏ như đầu kim.", "Chẩn đoán lâm sàng, test nhanh nước tiểu.", "Hỗ trợ thông khí là ưu tiên số 1. <strong>Naloxone</strong>."],
+                    ["Thuốc chống trầm cảm ba vòng (TCA)", "Độc tính tim (QRS giãn rộng), Thần kinh (co giật, hôn mê), Kháng Cholinergic (giãn đồng tử, da khô nóng).", "<strong>ECG</strong> là quan trọng nhất (theo dõi QRS).", "<strong>Natri Bicarbonate</strong> cho độc tính tim. Benzodiazepine cho co giật."],
+                    ["Sắt (Iron)", "Giai đoạn 1: Đau bụng, nôn, tiêu chảy (có thể ra máu). Giai đoạn 3: Sốc, suy gan, toan chuyển hóa.", "Nồng độ Sắt huyết thanh lúc 4-6h.", "Bù dịch. <strong>Deferoxamine</strong>."],
+                    ["Carbon Monoxide (CO)", "Triệu chứng giống cúm (đau đầu, chóng mặt, nôn), lú lẫn, hôn mê. SpO2 bình thường giả tạo.", "Đo COHb trong máu.", "<strong>Oxy 100%</strong>. Cân nhắc liệu pháp oxy cao áp (HBO) nếu ngộ độc nặng."]
+                ]
+            },
+            khac: {
+                title: "VII. Cấp cứu Khác",
+                icon: `<svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 mr-3 text-fuchsia-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 14v6m-3-3h6M6 10h2a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2zm10 0h2a2 2 0 002-2V6a2 2 0 00-2-2h-2a2 2 0 00-2 2v2a2 2 0 002 2zM6 20h2a2 2 0 002-2v-2a2 2 0 00-2-2H6a2 2 0 00-2 2v2a2 2 0 002 2z" /></svg>`,
+                borderColor: "border-fuchsia-500",
+                headers: ["Tình trạng/Bệnh lý", "Dấu hiệu & Triệu chứng Chính", "Chẩn đoán Ưu tiên", "Xử trí Cấp cứu & Điều trị"],
+                rows: [
+                    ["Lồng ruột", "Trẻ bụ bẫm, đau bụng kịch phát từng cơn, co gối vào bụng, nôn, có thể đi ngoài phân nhầy máu (\"currant jelly\").", "<strong>Siêu âm bụng</strong> là tiêu chuẩn vàng (dấu \"bia bắn\").", "Nhịn ăn, đặt sonde dạ dày, bù dịch. <strong>Tháo lồng bằng hơi</strong> là lựa chọn đầu tay."],
+                    ["Xoắn tinh hoàn", "Đau bìu đột ngột, dữ dội, nôn. Khám: tinh hoàn sưng, nằm cao, mất phản xạ da bìu.", "<strong>Siêu âm Doppler màu</strong> (mất tưới máu).", "<strong>Phẫu thuật thăm dò khẩn cấp trong vòng 6 giờ</strong>. \"Thời gian là tinh hoàn\"."],
+                    ["Viêm ruột thừa thủng", "Đau hố chậu phải, sốt. Sau đó hết đau tạm thời rồi đau lan khắp bụng, co cứng thành bụng, sốc.", "Lâm sàng, siêu âm, CT scan.", "Hồi sức sốc (dịch, kháng sinh phổ rộng). Phẫu thuật khẩn cấp."],
+                    ["Bệnh Kawasaki", "Sốt ≥ 5 ngày + ≥ 4/5 tiêu chuẩn: viêm kết mạc, thay đổi môi/miệng, ban đỏ, thay đổi ở chi, hạch cổ.", "Chẩn đoán lâm sàng. Siêu âm tim để tìm phình động mạch vành.", "<strong>IVIG (2g/kg) + Aspirin liều cao</strong>."],
+                    ["Sốc nhiệt (Heat stroke)", "Nhiệt độ lõi > 40°C, rối loạn tri giác, da nóng khô.", "Đo nhiệt độ trực tràng.", "<strong>Làm mát nhanh từ bên ngoài</strong> (phun sương, quạt). Hỗ trợ ABCs."],
+                    ["Viêm khớp nhiễm trùng", "Trẻ sốt, từ chối đi lại, đau dữ dội khi vận động thụ động khớp.", "<strong>Chọc hút dịch khớp</strong> (BC > 50,000, ưu thế Neu).", "<strong>Dẫn lưu mủ khẩn cấp (phẫu thuật) + Kháng sinh tĩnh mạch</strong>."]
+                ]
+            }
+        };
+
+        // Function to generate tables dynamically
+        function generateSections() {
+            const container = document.getElementById('dynamic-sections');
+            for (const key in sectionsData) {
+                const section = sectionsData[key];
+                
+                let tableHTML = `
+                    <section id="${key}" class="mb-12">
+                        <h2 class="text-2xl font-bold border-l-4 ${section.borderColor} pl-4 mb-4 dark:text-white flex items-center">
+                            ${section.icon}
+                            <span>${section.title}</span>
+                        </h2>
+                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 table-container">
+                            <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400 data-table">
+                                <thead class="text-xs text-gray-700 uppercase bg-gray-100 dark:bg-gray-700 dark:text-gray-300">
+                                    <tr>`;
+                section.headers.forEach(header => {
+                    tableHTML += `<th scope="col" class="px-6 py-3">${header}</th>`;
+                });
+                tableHTML += `</tr></thead><tbody>`;
+
+                section.rows.forEach((row, index) => {
+                    const rowClass = index % 2 === 0 
+                        ? 'bg-white border-b dark:bg-gray-800 dark:border-gray-700'
+                        : 'bg-gray-50 border-b dark:bg-gray-700 dark:border-gray-600';
+                    tableHTML += `<tr class="${rowClass}">`;
+                    row.forEach((cell, cellIndex) => {
+                        if (cellIndex === 0) {
+                            tableHTML += `<td class="px-6 py-4 font-medium text-gray-900 dark:text-white">${cell}</td>`;
+                        } else {
+                            tableHTML += `<td class="px-6 py-4">${cell}</td>`;
+                        }
+                    });
+                    tableHTML += `</tr>`;
+                });
+
+                tableHTML += `</tbody></table></div></section>`;
+                container.innerHTML += tableHTML;
+            }
+        }
+        
+        generateSections();
+
+        // Search/Filter functionality
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('keyup', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const tables = document.querySelectorAll('.data-table');
+            
+            tables.forEach(table => {
+                const rows = table.querySelectorAll('tbody tr');
+                rows.forEach(row => {
+                    const rowText = row.textContent.toLowerCase();
+                    if (rowText.includes(searchTerm)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        });
+        
+        // Dark Mode Toggle functionality
+        const themeToggle = document.getElementById('theme-toggle');
+        const darkIcon = document.getElementById('theme-toggle-dark-icon');
+        const lightIcon = document.getElementById('theme-toggle-light-icon');
+
+        // Check for saved theme in localStorage
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            lightIcon.classList.remove('hidden');
+        } else {
+            darkIcon.classList.remove('hidden');
+        }
+
+        themeToggle.addEventListener('click', function() {
+            // toggle icons
+            darkIcon.classList.toggle('hidden');
+            lightIcon.classList.toggle('hidden');
+
+            // if set via local storage previously
+            if (localStorage.getItem('color-theme')) {
+                if (localStorage.getItem('color-theme') === 'light') {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('color-theme', 'dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('color-theme', 'light');
+                }
+            // if NOT set via local storage previously
+            } else {
+                if (document.documentElement.classList.contains('dark')) {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('color-theme', 'light');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('color-theme', 'dark');
+                }
+            }
+        });
+        
+        // Mobile sidebar functionality
+        const sidebar = document.getElementById('sidebar');
+        const openSidebarBtn = document.getElementById('open-sidebar');
+        const closeSidebarBtn = document.getElementById('close-sidebar');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        openSidebarBtn.addEventListener('click', () => {
+            sidebar.classList.add('open');
+        });
+
+        closeSidebarBtn.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+        });
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if(window.innerWidth < 1024) { // Only close on mobile
+                    sidebar.classList.remove('open');
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
+
